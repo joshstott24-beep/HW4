@@ -1,18 +1,63 @@
-AI Use – AirAsia Rewards Redemption System HW2
+AI Use - AirAsia Rewards HW3: Gift Card Management
 
-AI Tools Used:
-Claude
+AI Tools Used
+- Claude (Anthropic): analyzed requirements, generated the code, database
+  scripts, and setup script, ran development tests, and drafted the
+  documentation.
+- A second AI assistant: independently reviewed Claude's setup script
+  against the HW3 assignment.
 
-Prompts Used:
+Prompts Used
+1. "Review our previous work. Identify what we already built in HW1 and HW2,
+   what can be reused, and what needs to change for HW3. Refer to the
+   original AirAsia Requirements Document for the exact database schema and
+   business rules."
+2. "Build on HW2 rather than starting over. Preserve our existing styling and
+   functionality wherever possible. Implement the SQLite database, PDO
+   connection, shared templates, complete Gift Card CRUD functionality,
+   server-side validation, and validation test harness."
+3. "Complete the documentation. Generate the README use case traceability
+   table, test-report.md, and ai-use.txt. Use our actual development history
+   for the AI disclosure. Do not fabricate testing results."
+4. "Please make the following corrections: Preserve my existing HW2 work...
+   Protect the database from accidental deletion... Do not claim I
+   personally verified anything in GitHub Codespaces before I've actually
+   done so... Generate a corrected version of setup-hw3.sh."
 
-1. “Review the HW2 instructions, grading rubric, HW1 wireframes, AirAsia Requirements Document, and course readings. Generate the required HTML and CSS using the simplest techniques consistent with what we have learned in class.”
-2. “Keep the code beginner-friendly and avoid advanced techniques, unnecessary complexity, PHP logic, JavaScript, databases, and frameworks.”
-3. “Generate the complete code for each required file so I can manually copy and paste it into GitHub Codespaces.”
-4. “Break down the code line by line and explain what each HTML element, attribute, and CSS rule does so I can review and understand the implementation.”
-5. “Review the generated code against the assignment requirements and grading rubric.”
+How AI Supported My Work
+Claude reviewed the HW3 instructions, the AirAsia Requirements Document, and
+our HW1 wireframes and HW2 pages. It then generated the SQLite schema and
+seed data, the shared header, navigation, and footer templates, the PDO
+connection, the validation functions, the five Gift Card CRUD pages, the
+validation test harness, and a setup script that adds the files to my
+repository. It also drafted the README traceability table and the test
+report. The code follows patterns from the course readings: require_once,
+functions with parameters, trim() with ?? defaults, in_array() allow lists,
+prepared statements, and htmlspecialchars().
 
-How AI Supported My Work:
-I used Claude to translate my HW1 wireframes into HTML and CSS, using the course readings as a guideline to keep the code simple and appropriate for what we have learned. Claude also helped me review the code by explaining it line by line. I manually added the code to GitHub Codespaces.
+AI Suggestions Tested, Revised, or Rejected
+1. Claude's first version of card-add.php and card-update.php read form
+   values with trim($_POST["field"] ?? ""). During Claude's testing, a
+   tampered request that sent a field as an array (for example,
+   cardName[]=x) caused a PHP fatal error and an HTTP 500 page instead of a
+   validation message. The code was revised to use a getPostValue()
+   function that returns an empty string for any value that is not plain
+   text, so validation rejects it (Defect D01 in test-report.md).
+2. A second AI assistant reviewed Claude's first setup script and found that
+   it overwrote existing files, such as README.md and login.php, deleted and
+   recreated rewards.db on every run, and described Codespaces verification
+   I had not yet done. I rejected that version. The revised script backs up
+   any file it replaces, leaves login.php unchanged, appends to an existing
+   README.md, creates rewards.db only when it does not exist, and separates
+   Claude's test results from my own.
+3. In HW1 and HW2, Card Type was a free text field because the requirements
+   document does not list allowed values. HW3 requires Card Type to be
+   validated against allowed values, so it became a dropdown backed by a
+   fixed list that the server also checks.
 
-Example of an AI Suggestion Tested:
-Claude generated the navigation links and form actions connecting the five required pages. I reviewed these against the assignment requirements and tested the website in GitHub Codespaces to verify that the links, buttons, and forms directed users to the correct pages.
+How the Final Code and Database Behavior Were Verified
+Claude ran the application with PHP's built-in server and tested the
+validation harness (8 of 8 PASS), each CRUD operation, the GIFTCARD records
+after each change, tampered form input, and invalid card_id values. Those
+results are in Part A of test-report.md. My own confirmation run in GitHub
+Codespaces is recorded in Part B of test-report.md.

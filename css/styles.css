@@ -101,3 +101,44 @@ th {
   width: 250px;
   margin-bottom: 1rem;
 }
+/* HW3 additions */
+nav {
+  background: #333333;
+  padding: 0.75rem 2rem;
+}
+
+nav a {
+  color: white;
+  margin-right: 1.5rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+select {
+  width: 100%;
+  padding: 0.5rem;
+  margin-top: 0.25rem;
+  border: 1px solid #999999;
+  font-size: 1rem;
+}
+
+.error,
+.errors {
+  color: #b00020;
+}
+
+.pass {
+  color: #1a7f37;
+  font-weight: bold;
+}
+
+.fail {
+  color: #b00020;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  color: #666666;
+  padding: 1rem;
+}
