@@ -1,5 +1,9 @@
 <?php
 require_once __DIR__ . "/includes/db.php";
+require_once __DIR__ . "/includes/authorization.php";
+
+// Admin and Customer may view the list.
+requireLogin();
 
 $cards = $pdo->query("SELECT cardId, cardName, points FROM GIFTCARD ORDER BY cardId")->fetchAll();
 

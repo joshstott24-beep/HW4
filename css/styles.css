@@ -142,3 +142,13 @@ footer {
   color: #666666;
   padding: 1rem;
 }
+
+/* HW4 additions */
+.nav-user {
+  color: #dddddd;
+  margin-left: 1rem;
+}
+
+.success {
+  color: #1a7f37;
+}

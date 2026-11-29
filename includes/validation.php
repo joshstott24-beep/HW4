@@ -9,6 +9,31 @@ function getPostValue(string $key): string
     return is_string($value) ? trim($value) : "";
 }
 
+// Returns an array of error messages for the Add Customer form. An empty array means the data is valid.
+function validateCustomer(string $firstName, string $lastName, string $userName, string $password): array
+{
+    $errors = [];
+
+    if ($firstName === "" || mb_strlen($firstName) > 100) {
+        $errors[] = "First Name is required (100 characters or fewer).";
+    }
+
+    if ($lastName === "" || mb_strlen($lastName) > 100) {
+        $errors[] = "Last Name is required (100 characters or fewer).";
+    }
+
+    if (!preg_match('/^[A-Za-z0-9]{3,50}$/', $userName)) {
+        $errors[] = "Username must be 3 to 50 letters or numbers.";
+    }
+
+    // password_hash() (bcrypt) uses at most 72 bytes of a password.
+    if (strlen($password) < 8 || strlen($password) > 72) {
+        $errors[] = "Password must be 8 to 72 characters.";
+    }
+
+    return $errors;
+}
+
 // Returns the card ID as an integer, or false if it is not a positive whole number.
 function validateCardId($value)
 {

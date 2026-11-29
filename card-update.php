@@ -1,6 +1,10 @@
 <?php
 require_once __DIR__ . "/includes/db.php";
 require_once __DIR__ . "/includes/validation.php";
+require_once __DIR__ . "/includes/authorization.php";
+
+// Admin only.
+requireRole([ROLE_ADMIN]);
 
 $cardId = validateCardId($_GET["card_id"] ?? "");
 $card = false;
@@ -18,6 +22,7 @@ if ($card) {
     $points = (string) $card["points"];
 
     if ($_SERVER["REQUEST_METHOD"] === "POST") {
+        requireValidCsrfToken();
         $cardName = getPostValue("cardName");
         $cardType = getPostValue("cardType");
         $cardValue = getPostValue("cardValue");
@@ -69,6 +74,7 @@ require_once __DIR__ . "/includes/nav.php";
       <?php } ?>
 
       <form action="card-update.php?card_id=<?= $cardId ?>" method="post">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(csrfToken(), ENT_QUOTES, "UTF-8") ?>">
         <label for="cardName">Card Name</label>
         <input type="text" id="cardName" name="cardName" maxlength="100" value="<?= htmlspecialchars($cardName, ENT_QUOTES, "UTF-8") ?>" required>
 

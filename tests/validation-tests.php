@@ -2,6 +2,10 @@
 // Validation test harness. Tests the functions in includes/validation.php only.
 // It does not connect to the database, so no records are added, changed, or deleted.
 require_once __DIR__ . "/../includes/validation.php";
+require_once __DIR__ . "/../includes/auth.php";
+
+// Protected like every other page: log in first.
+requireLogin("../login.php");
 
 // Each test: name, input description, expected result, actual result.
 // true means "passes validation", false means "fails validation".
@@ -22,6 +26,14 @@ $tests = [
         validateCardId("12") !== false],
     ["Invalid Gift Card ID", "card_id = abc", false,
         validateCardId("abc") !== false],
+    ["Valid customer data (HW4)", "Maria, Garcia, mgarcia2, Garcia2026!", true,
+        count(validateCustomer("Maria", "Garcia", "mgarcia2", "Garcia2026!")) === 0],
+    ["Blank First Name (HW4)", "First Name is blank", false,
+        count(validateCustomer("", "Garcia", "mgarcia2", "Garcia2026!")) === 0],
+    ["Invalid username (HW4)", "Username = m garcia!", false,
+        count(validateCustomer("Maria", "Garcia", "m garcia!", "Garcia2026!")) === 0],
+    ["Short password (HW4)", "Password = abc", false,
+        count(validateCustomer("Maria", "Garcia", "mgarcia2", "abc")) === 0],
 ];
 
 $passedCount = 0;

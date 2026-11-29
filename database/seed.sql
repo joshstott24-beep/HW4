@@ -1,5 +1,19 @@
--- AirAsia Rewards Redemption System - HW3 sample data
--- Run after schema.sql.
+-- AirAsia Rewards Redemption System - HW4 sample data
+-- Run after schema.sql. The ACCOUNT and GIFTCARD records are unchanged from HW3.
+
+-- 5 USER records. Passwords are stored as password_hash() (bcrypt) hashes, never as plain text.
+-- userId values 1-5 match the userId values already used by the HW3 ACCOUNT records.
+-- Test logins (plain text shown here for grading only):
+--   bsmith / mysecret     (Admin, required by HW4)
+--   pjones / acrobat      (Customer, required by HW4)
+--   mgarcia / Garcia2026! (Customer)
+--   tnguyen / Nguyen2026! (Customer)
+--   alee / Lee2026!       (Customer)
+INSERT INTO USER (userId, userName, password, firstName, lastName, role) VALUES (1, 'bsmith', '$2y$10$qaV5gu/O1eGv4OwywhMH8.C2Cr2ginlAju2aab/Vfv3KKOUuw/Sxe', 'Brian', 'Smith', 'Admin');
+INSERT INTO USER (userId, userName, password, firstName, lastName, role) VALUES (2, 'pjones', '$2y$10$acvQAZEdvHKsTY5jvOF/BuM4DbKH7Y43yBeVeDf7AnskSJRy1.kBi', 'Paula', 'Jones', 'Customer');
+INSERT INTO USER (userId, userName, password, firstName, lastName, role) VALUES (3, 'mgarcia', '$2y$10$pa1skdKF3FWiUepqDy0K7eYCBsARyCUdojooKO3WHh8IgsxYfjcp.', 'Maria', 'Garcia', 'Customer');
+INSERT INTO USER (userId, userName, password, firstName, lastName, role) VALUES (4, 'tnguyen', '$2y$10$loImLOaY2qIDisD8ymTiaOiOAVRYr4DKA9xi0SFozQi1c.ToadPz.', 'Tuan', 'Nguyen', 'Customer');
+INSERT INTO USER (userId, userName, password, firstName, lastName, role) VALUES (5, 'alee', '$2y$10$FNgVm1haWGuZG2rfOlSF1uBg0dosTpvm6DRMsBul8KKQP9c9naFye', 'Amy', 'Lee', 'Customer');
 
 -- 5 ACCOUNT records
 INSERT INTO ACCOUNT (userId, accountType, points) VALUES (1, 'Standard', 12000);

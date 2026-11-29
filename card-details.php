@@ -1,6 +1,10 @@
 <?php
 require_once __DIR__ . "/includes/db.php";
 require_once __DIR__ . "/includes/validation.php";
+require_once __DIR__ . "/includes/authorization.php";
+
+// Admin and Customer may view details.
+requireLogin();
 
 $cardId = validateCardId($_GET["card_id"] ?? "");
 $card = false;
@@ -28,10 +32,15 @@ require_once __DIR__ . "/includes/nav.php";
       <p><strong>Card Value:</strong> $<?= number_format($card["cardValue"], 2) ?></p>
       <p><strong>Points Required:</strong> <?= number_format($card["points"]) ?></p>
 
-      <p>
-        <a href="card-update.php?card_id=<?= $card["cardId"] ?>">Update Gift Card</a> |
-        <a href="card-delete.php?card_id=<?= $card["cardId"] ?>">Delete Gift Card</a>
-      </p>
+      <?php if (hasRole([ROLE_ADMIN])) { ?>
+        <p>
+          <a href="card-update.php?card_id=<?= $card["cardId"] ?>">Update Gift Card</a> |
+          <a href="card-delete.php?card_id=<?= $card["cardId"] ?>">Delete Gift Card</a>
+        </p>
+      <?php } ?>
+      <?php if (hasRole(REDEEM_ROLES)) { ?>
+        <p><a href="redeem.php?card_id=<?= $card["cardId"] ?>">Redeem this Gift Card</a></p>
+      <?php } ?>
     <?php } ?>
 
     <p><a href="card-list.php">Return to Gift Card List</a></p>

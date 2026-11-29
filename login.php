@@ -1,22 +1,20 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Login - AirAsia Rewards</title>
-  <link rel="stylesheet" href="css/styles.css">
-</head>
-<body>
-  <header>
-    <p>AirAsia Rewards</p>
-  </header>
+<?php
+// Public page. No session is created here; authenticate.php creates it only after a successful login.
+$loginFailed = isset($_GET["error"]);
 
+$pageTitle = "Login";
+require_once __DIR__ . "/includes/header.php";
+?>
   <main class="page narrow">
     <h1>Login</h1>
 
-    <form action="card-list.php" method="post">
+    <?php if ($loginFailed) { ?>
+      <p class="error">Invalid username or password.</p>
+    <?php } ?>
+
+    <form action="authenticate.php" method="post">
       <label for="userName">Username</label>
-      <input type="text" id="userName" name="userName" required>
+      <input type="text" id="userName" name="userName" maxlength="100" required>
 
       <label for="password">Password</label>
       <input type="password" id="password" name="password" required>
@@ -26,5 +24,4 @@
       </div>
     </form>
   </main>
-</body>
-</html>
+<?php require_once __DIR__ . "/includes/footer.php"; ?>

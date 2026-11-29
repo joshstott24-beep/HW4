@@ -1,4 +1,128 @@
-AI Use - AirAsia Rewards HW3: Gift Card Management
+AI Use - AirAsia Rewards HW4: Secure Access and Rewards Redemption
+(The HW3 disclosure is kept below.)
+
+AI Tools Used
+- Claude (Anthropic): reviewed the HW4 assignment, the AirAsia Requirements
+  Document, and my HW4 repository snapshot; identified requirement gaps and
+  conflicts; generated the database changes, authentication, authorization,
+  customer, profile, and redemption pages; ran development tests; drafted the
+  README, test report, and this file; and generated setup-hw4.sh.
+- ChatGPT (OpenAI): assisted with requirements planning; independently
+  reviewed Claude's code and setup script; identified security and safety
+  issues for Claude to correct; and helped me prepare for verification in
+  GitHub Codespaces.
+
+Prompts Used for HW4
+1. "Before we begin HW4, please review our previous work on AirAsia HW1, HW2,
+   and HW3. Do you have access to an AirAsia Requirements Document that I
+   previously provided? ... Please distinguish between requirements
+   explicitly provided by the professor and anything we inferred during
+   development."
+2. "Help me efficiently extend my existing HW3 application to satisfy every
+   HW4 requirement ... Do not rebuild the application from scratch. Preserve
+   the existing architecture, styling, working Gift Card CRUD functionality,
+   database records, validation logic, and documentation ... Pay particular
+   attention to the original document listing both Admin and Customer as
+   authorized to redeem gift cards, the USER-to-ACCOUNT relationship, and
+   preservation of existing ACCOUNT and GIFTCARD data."
+3. "Approved. Please correct the flagged rm command using "${J:?}"/* and
+   quote the remaining variable-based file paths appropriately. Proceed with
+   the automated testing in your temporary environment. Record the actual
+   results, correct any defects, and retest ... Clearly distinguish tests
+   completed in your environment from tests I still need to perform in my
+   HW4 Codespace."
+4. "I had ChatGPT independently review the generated setup-hw4.sh script
+   before installing it in my Codespace. Please address the following
+   targeted issues: requireLogin() ... sessions are created only after
+   successful authentication ... correct this security claim [SameSite and
+   login CSRF] ... make the database-level username uniqueness constraint
+   case-insensitive ... check whether database/rewards.db can be downloaded
+   directly through the PHP built-in server ... exit with a nonzero status if
+   PHP syntax validation fails ... T16 should not depend on an undocumented
+   second redemption after T15 ... Retest the affected functionality ... Do
+   not mark my Codespaces tests as completed."
+
+How AI Supported My Work
+Claude compared my HW3 repository with the HW4 assignment and the Requirements
+Document. It found that use case 8 lists both Customer and Admin for
+redemption, and that the existing ACCOUNT rows (userId 1-5) need matching USER
+rows once the USER-to-ACCOUNT foreign key is added. It then:
+- added the USER and REDEMPTION tables with foreign keys
+- kept all HW3 ACCOUNT and GIFTCARD rows unchanged
+- seeded bsmith and pjones with password_hash() hashes
+- wrote login (prepared statement + password_verify + session_regenerate_id),
+  logout, reusable requireLogin()/requireRole() checks, CSRF tokens,
+  role-based navigation, Add Customer, Customer Profile, and the redemption
+  pages using a PDO transaction
+The code follows the course readings: require_once, small functions,
+prepared statements, htmlspecialchars(), and the CSRF token pattern from the
+Week 4 handout.
+
+ChatGPT supported the work in four ways:
+- It helped plan how to approach the HW4 requirements.
+- It reviewed Claude's code and setup script independently, before I
+  installed anything in my Codespace.
+- It identified security and safety issues that I sent back to Claude to fix.
+- It helped me prepare the Codespaces verification steps.
+
+AI Suggestions Tested, Revised, or Rejected (HW4)
+1. ChatGPT independently reviewed Claude's first HW4 version and identified
+   several issues. Claude confirmed these three by testing before fixing them
+   (Defects D02-D04 in test-report.md):
+   - requireLogin() started a session before checking login, so even an
+     unauthenticated visit to a protected page created a session cookie. HW4
+     says a session is created only after successful authentication. Revised:
+     protected pages only resume an existing session and discard it if the
+     user is not logged in; only authenticate.php creates one.
+   - database/rewards.db and seed.sql could be downloaded directly through
+     the PHP built-in server. Revised: a router.php for the built-in server
+     returns 404 for database/, includes/, and other private files.
+   - The database's UNIQUE rule on userName was case-sensitive although the
+     form's duplicate check was not. Revised: a case-insensitive unique index.
+   Other issues from the review that were corrected:
+   - I rejected Claude's README claim that SameSite=Lax protects the login
+     form. It does not, because no cookie exists before login, so the README
+     now documents login CSRF as a known limitation.
+   - The setup script now exits with an error if any PHP file fails the
+     syntax check, and it no longer deletes itself.
+   - The Codespaces test steps were rewritten so the insufficient-points test
+     (T16) follows directly from T15 without an extra redemption.
+2. Claude's first automated test commands cleared a temporary folder with
+   rm -f $J/*. The command was flagged during my review because, if the
+   variable $J were ever empty, it would become rm -f /* . I required Claude
+   to revise it to rm -f "${J:?}"/* , which stops with an error if J is
+   empty, and to quote every variable-based file path. Claude made the change
+   before running any further tests.
+3. A design decision I verified against the Requirements Document: the HW4
+   permission table marks redemption as Customer-only "unless required by
+   the requirements document." Use case 8 in the Requirements Document lists
+   both Customer and Admin, so the application allows both roles to redeem.
+
+How Authentication, Authorization, and Redemption Were Verified
+- Claude's development run (test-report.md Part B): Claude ran the
+  application with PHP's built-in server (started with router.php), in the
+  same order as the Codespaces procedure, and recorded the actual results of
+  T09-T28, including:
+  - login and failed login
+  - redirects for unauthenticated users, with no session created
+  - private files (rewards.db, SQL scripts, includes) returning 404
+  - 403 Access Denied for customers on Admin pages
+  - duplicate username rejection
+  - password_verify() checks on stored hashes
+  - profile isolation
+  - successful and insufficient-point redemptions, checked with SQL queries
+  - a forced-failure rollback test
+  - CSRF and duplicate-submission rejection
+  - HW3 regression tests
+  - schema reproducibility and PHP syntax checks
+- My own confirmation run in GitHub Codespaces follows the ordered
+  procedure in Part C of test-report.md, and my results are recorded
+  there.
+
+
+======================================================================
+AI Use - AirAsia Rewards HW3: Gift Card Management (previous assignment)
+======================================================================
 
 AI Tools Used
 - Claude (Anthropic): analyzed requirements, generated the code, database
@@ -59,5 +183,4 @@ How the Final Code and Database Behavior Were Verified
 Claude ran the application with PHP's built-in server and tested the
 validation harness (8 of 8 PASS), each CRUD operation, the GIFTCARD records
 after each change, tampered form input, and invalid card_id values. Those
-results are in Part A of test-report.md. My own confirmation run in GitHub
-Codespaces is recorded in Part B of test-report.md.
+results are in Part A of test-report.md.
